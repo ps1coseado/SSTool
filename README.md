@@ -22,7 +22,7 @@
 <p align="center">
   <a href="https://github.com/ps1coseado/Detected-Tool/releases"><img alt="Download SSTool+" src="https://img.shields.io/badge/Download-SSTool%2B.exe-00c2b8?style=for-the-badge&logo=windows&logoColor=white"></a>
   <a href="#tool-catalog"><img alt="Explore the tool catalog" src="https://img.shields.io/badge/Explore-117_tools-1f6feb?style=for-the-badge&logo=bookstack&logoColor=white"></a>
-  <a href="#build-from-source"><img alt="Build from source" src="https://img.shields.io/badge/Build-BUILD_EXE.bat-6e40c9?style=for-the-badge&logo=python&logoColor=white"></a>
+  <a href="#build-from-source"><img alt="Build from source" src="https://img.shields.io/badge/Build-from_source-6e40c9?style=for-the-badge&logo=python&logoColor=white"></a>
   <a href="https://discord.gg/bhD5sheFf4"><img alt="Join the Discord" src="https://img.shields.io/badge/Discord-Join-5865F2?style=for-the-badge&logo=discord&logoColor=white"></a>
 </p>
 
@@ -338,7 +338,7 @@ Legend: `BUNDLED` = packaged with SSTool+ · `SCRIPT` = PowerShell/CMD helper ·
 5. Wait for the intro, or click / press `Enter`, `Space`, or `Esc` to skip it.
 6. Pick a category, search for a tool, or press **Download all**.
 
-> **No release published yet?** Use Option B. `BUILD_EXE.bat` produces `dist\SSTool+.exe` locally.
+> **No release published yet?** Use Option B. Building from source with `SSTool+.spec` produces `dist\SSTool+.exe` locally.
 
 ### Option B — Run from source
 
@@ -461,27 +461,13 @@ For vulnerability reporting, see [SECURITY.md](SECURITY.md). For third-party lic
 
 ## Build from source
 
-### One-command build
+### Build
+
+> The original Windows `.bat` helpers are intentionally not included in this repository. Use the manual commands below.
 
 1. Install **Python 3.12 x64** from [python.org](https://www.python.org/downloads/windows/) with **Tcl/Tk** and the **Python Launcher** enabled.
 2. Clone the repository and enter it.
-3. Run:
-
-```bat
-BUILD_EXE.bat
-```
-
-The script creates a separate `.build-venv-312` environment, installs the build requirements without using the global pip cache, validates Tcl/Tk, runs the full test suite, and calls PyInstaller with `SSTool+.spec`.
-
-The result is:
-
-```text
-dist\SSTool+.exe
-```
-
-The executable is a one-file PyInstaller build with `assets/` and `bundled_tools/` embedded, the wide `<0)))><` icon, `console=False`, and `uac_admin=True`.
-
-### Manual build
+3. Create the build environment and run PyInstaller:
 
 ```bat
 py -3.12 -m venv .build-venv-312
@@ -494,7 +480,7 @@ py -3.12 -m venv .build-venv-312
 
 - `requirements.txt` contains the runtime dependencies; `requirements-build.txt` adds PyInstaller.
 - `SSTool+.spec` bundles `assets/` and `bundled_tools/`, embeds `assets/SSToolPlus.ico`, and requests UAC elevation.
-- The build expects `SSTool+.spec` and the third-party files in `bundled_tools/` to be present. If your checkout uses a strict `.gitignore`, confirm both are included before building.
+- The build expects `SSTool+.spec`. The third-party EXE files in `bundled_tools/` are not included in this repository for size and security reasons; add them locally if you need the bundled entries.
 - `dist/`, `build/`, and the built `.exe` are release artifacts, not source files. Do not commit downloaded tools, virtual environments, logs, credentials, or personal forensic data.
 - The executable is not code-signed, so Windows SmartScreen may warn on first launch. Verify the file hash and source before running it.
 
@@ -520,12 +506,11 @@ SSTool+/
 │   ├── interface-template.html # SSTool+ GUI template
 │   ├── SSToolPlus.png
 │   └── SSToolPlus.ico
-├── bundled_tools/              # Third-party tools packaged with the build
+├── bundled_tools/              # PowerShell helpers; third-party EXEs are not included
 ├── tests/                      # 166 unit tests
 ├── docs/
 │   ├── banner.png
 │   └── screenshots/
-├── BUILD_EXE.bat               # One-command Windows build
 ├── SSTool+.spec               # PyInstaller configuration
 ├── requirements.txt
 ├── requirements-build.txt
@@ -539,7 +524,7 @@ SSTool+/
 
 ## Testing
 
-SSTool+ currently has **166 passing unit tests**.
+SSTool+ contains **166 unit tests**. Tests that require the third-party EXEs in `bundled_tools/` are skipped because those binaries are intentionally not included in this repository.
 
 ```bat
 python -m unittest discover -s tests -v
@@ -547,7 +532,7 @@ python -m unittest discover -s tests -v
 
 The tests cover the catalog inventory and order, category counts, dependency links, download and extraction behavior, validation, install markers, UI generation, intro skip behavior, language switching, settings persistence, and launch routing. They do **not** execute every third-party tool or replace a real-world forensic validation.
 
-The GitHub Actions workflow in [`.github/workflows/tests.yml`](.github/workflows/tests.yml) runs the suite on `windows-latest` with Python 3.12 for pushes and pull requests.
+This source-only repository does not include a GitHub Actions workflow.
 
 ---
 
@@ -597,7 +582,7 @@ It is a PyInstaller build without a commercial code-signing certificate. SmartSc
 Yes. Add the entry to `core/data.py`, prefer a permanent official URL, include a SHA-256 when the publisher provides one, add or update tests, and follow [CONTRIBUTING.md](CONTRIBUTING.md).
 
 **How do I update?**  
-Download a newer release, or `git pull` and rebuild with `BUILD_EXE.bat`. Tool folders under `Downloads\SSTool` are persistent and are not removed by an app update.
+Download a newer release, or `git pull` and rebuild from source. Tool folders under `Downloads\SSTool` are persistent and are not removed by an app update.
 
 ---
 
