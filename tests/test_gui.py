@@ -292,7 +292,7 @@ class GuiTests(unittest.TestCase):
         self.assertFalse(titlebar._maximized)
 
     def test_inventory(self):
-        self.assertEqual(sum(len(c["tools"]) for c in CATEGORIES), 117)
+        self.assertEqual(sum(len(c["tools"]) for c in CATEGORIES), 184)
         by_category = {c["id"]: {t["name"]: t for t in c["tools"]} for c in CATEGORIES}
         for category, name in (("orbdiff", "Web Hollowing"),
                                ("nirsoft", "MarsPixelDumpAnalyzer"),
@@ -302,7 +302,7 @@ class GuiTests(unittest.TestCase):
     def test_requested_category_and_tool_order(self):
         self.assertEqual(CATEGORIES[0]["label"], "Orbdiff/Others")
         all_names = [tool["name"] for category in CATEGORIES for tool in category["tools"]]
-        for removed in ("ConsoleHostHistory", "Eventvwr", "Siege", "VirusTotal"):
+        for removed in ("ConsoleHostHistory", "Eventvwr", "Siege"):
             self.assertNotIn(removed, all_names)
         script_names = [tool["name"] for tool in next(c for c in CATEGORIES if c['id'] == 'scripts')["tools"]]
         self.assertEqual(script_names[1], "Lilith Script")
@@ -313,17 +313,19 @@ class GuiTests(unittest.TestCase):
         self.assertNotIn("Zeedoonvm1 Doomsday Detector", script_names)
 
     def test_updated_dependencies_are_desktop_runtimes(self):
-        dependencies = {tool["name"]: tool for tool in CATEGORIES[-1]["tools"]}
+        dependencies = {
+            tool["name"]: tool
+            for tool in next(c for c in CATEGORIES if c["id"] == "dependencies")["tools"]
+        }
         self.assertIn("WindowsDesktop/10.0.5", dependencies[".NET 10.0"]["url"])
         self.assertIn("WindowsDesktop/9.0.14", dependencies[".NET 9.0"]["url"])
 
     def test_removed_buttons_have_no_native_command_or_browser_action(self):
         tools = {t["name"]: t for c in CATEGORIES for t in c["tools"]}
-        for removed in ("Eventvwr", "ConsoleHostHistory", "Siege", "VirusTotal"):
+        for removed in ("Eventvwr", "ConsoleHostHistory", "Siege"):
             self.assertNotIn(removed, tools)
         for tool in tools.values():
             self.assertNotIn("native_command", tool)
-            self.assertNotIn("virustotal.com", tool.get("browser_url") or "")
 
     def test_psico_checker_runs_the_requested_remote_script_as_admin(self):
         tools = {t["name"]: t for c in CATEGORIES for t in c["tools"]}

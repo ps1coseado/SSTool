@@ -30,13 +30,6 @@ def _bundled():
     return {t["name"]: (c["id"], t) for c in CATEGORIES for t in c["tools"] if t.get("bundled")}
 
 
-def _missing_bundled():
-    return [
-        name for name, (_, tool) in _bundled().items()
-        if not os.path.isfile(launcher.bundled_tool_path(tool["bundled"]))
-    ]
-
-
 class CatalogueTests(unittest.TestCase):
     def test_all_requested_buttons_exist_in_the_requested_category(self):
         found = _bundled()
@@ -58,18 +51,12 @@ class CatalogueTests(unittest.TestCase):
         self.assertEqual(len(names), len(set(names)))
 
     def test_bundled_files_match_their_declared_sha256(self):
-        missing = _missing_bundled()
-        if missing:
-            self.skipTest("third-party binaries are not included: " + ", ".join(missing))
         for name, (_, tool) in _bundled().items():
             path = launcher.bundled_tool_path(tool["bundled"])
             self.assertTrue(os.path.isfile(path), path)
             self.assertEqual(hashlib.sha256(Path(path).read_bytes()).hexdigest(), tool["sha256"], name)
 
     def test_payloads_are_valid_for_their_runner(self):
-        missing = _missing_bundled()
-        if missing:
-            self.skipTest("third-party binaries are not included: " + ", ".join(missing))
         for name, (_, tool) in _bundled().items():
             path = launcher.bundled_tool_path(tool["bundled"])
             raw = Path(path).read_bytes()
@@ -101,36 +88,39 @@ class CatalogueTests(unittest.TestCase):
         names = [t["name"] for t in other["tools"]]
         self.assertLess(names.index("PJ Cheat Scanner Lite"), names.index("Velociraptor"))
         self.assertLess(names.index("Velociraptor"), names.index("FTK Imager"))
-        for removed in ("Siege", "Eventvwr", "ConsoleHostHistory", "VirusTotal"):
+        for removed in ("Siege", "Eventvwr", "ConsoleHostHistory"):
             self.assertNotIn(removed, names)
         self.assertEqual(names[-9:], [
-            "MftParser", "RegistryScanner", "TaskParser", "StegDetect",
-            "Disk Drill", "Hollows Hunter", "Magnet RAM Capture",
-            "Sakura Scanner", "JarSentinel",
+            "JVM Fucker (Roxi)", "PaladinCatcher (Roxi)", "Detect It Easy",
+            "BinText", "ChangeReg (HateTools)", "HateFileless (HateTools)",
+            "AstralChecker (HateTools)", "Critical's Carve", "Volatility Workbench",
         ])
 
     def test_latest_release_tools_always_download_the_newest_asset(self):
-        other = next(c for c in CATEGORIES if c["id"] == "nirsoft")
-        tools = {t["name"]: t for t in other["tools"]}
+        tools = {t["name"]: t for c in CATEGORIES for t in c["tools"]}
         expected = {
             "MftParser": (
                 "PabloRelojeroo/MFTParser",
                 "MftParser.exe",
+                "nirsoft",
             ),
             "RegistryScanner": (
                 "Inkenal/RegistryScanner",
                 "VigilsRegistryScanner.exe",
+                "vigil",
             ),
             "TaskParser": (
                 "Inkenal/TaskParser",
                 "VigilsTaskParser.exe",
+                "vigil",
             ),
             "StegDetect": (
                 "Inkenal/StegDetect",
                 "VigilsStegDetect.exe",
+                "vigil",
             ),
         }
-        for name, (repo, asset) in expected.items():
+        for name, (repo, asset, category) in expected.items():
             tool = tools[name]
             self.assertEqual(
                 tool["url"],
@@ -138,7 +128,7 @@ class CatalogueTests(unittest.TestCase):
             )
             self.assertTrue(tool["always_download"], name)
             self.assertTrue(tool["run_as_admin"], name)
-            self.assertEqual(tool["storage_category"], "nirsoft")
+            self.assertEqual(tool["storage_category"], category)
             self.assertIsNone(tool.get("sha256"), "latest releases change hash")
 
     def test_tool_info_labels_bundled_tools_as_sstool(self):
@@ -153,8 +143,6 @@ class CatalogueTests(unittest.TestCase):
 
 class InstallTests(unittest.TestCase):
     def setUp(self):
-        if _missing_bundled():
-            self.skipTest("third-party binaries are not included in this repository")
         self.tmp = tempfile.TemporaryDirectory()
         self.addCleanup(self.tmp.cleanup)
         self.root = Path(self.tmp.name) / "Programs"

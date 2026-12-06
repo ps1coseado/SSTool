@@ -40,7 +40,7 @@ class WebTests(unittest.TestCase):
         names = [t['name'] for t in other['tools']]
         self.assertLess(names.index('PJ Cheat Scanner Lite'), names.index('Velociraptor'))
         self.assertLess(names.index('Velociraptor'), names.index('FTK Imager'))
-        for removed in ('Siege', 'Eventvwr', 'ConsoleHostHistory', 'VirusTotal'):
+        for removed in ('Siege', 'Eventvwr', 'ConsoleHostHistory'):
             self.assertNotIn(removed, names)
         scripts = next(c for c in CATEGORIES if c['id'] == 'scripts')
         by_name = {t['name']: t for t in scripts['tools']}
@@ -56,8 +56,8 @@ class WebTests(unittest.TestCase):
 
     def test_nirsoft_archives_have_unique_admin_actions(self):
         category = next(c for c in CATEGORIES if c['id'] == 'nirsoft_utilities')
-        self.assertEqual(len(category['tools']), 14)
-        self.assertEqual(len({t['path'] for t in category['tools']}), 14)
+        self.assertEqual(len(category['tools']), 19)
+        self.assertEqual(len({t['path'] for t in category['tools']}), 19)
         for t in category['tools']:
             self.assertTrue(t['archive'])
             self.assertTrue(t['run_as_admin'])
@@ -68,14 +68,15 @@ class WebTests(unittest.TestCase):
     def test_spokwn_additions_keep_existing_ids_and_admin_launch(self):
         category = next(c for c in CATEGORIES if c['label'] == 'Spokwn')
         tools = {t['name']: t for t in category['tools']}
-        self.assertEqual(len(tools), 10)
+        self.assertEqual(len(tools), 11)
         self.assertEqual(tools['ReplaceParser']['id'], 'redlotus:new0')
         self.assertEqual(tools['JournalTrace']['id'], 'redlotus:0')
         self.assertEqual(tools['KernelDumpTool']['id'], 'redlotus:1')
         for name in ('BAMParser', 'PrefetchParser', 'BAMDeletedKeys', 'ActivitiesCache', 'PathsParser', 'ProcessParser', 'PcaSvcExecuted'):
             self.assertTrue(tools[name]['run_as_admin'])
             self.assertTrue(tools[name]['url'].startswith('https://github.com/spokwn/'))
-        self.assertNotIn('Espouken Tool', tools)
+        self.assertIn('Espouken', tools)
+        self.assertTrue(tools['Espouken']['url'].startswith('https://github.com/spokwn/'))
 
     def test_desktop_starts_movable_with_explicit_title_drag_region(self):
         import tempfile
@@ -94,13 +95,13 @@ class WebTests(unittest.TestCase):
     def test_relocated_cards_keep_their_original_actions(self):
         bridge = Bridge()
         cards = [t for c in catalogue() for t in c['tools']]
-        self.assertEqual(len({t['id'] for t in cards}), 117)
+        self.assertEqual(len({t['id'] for t in cards}), 184)
         for card in cards:
             self.assertEqual(bridge._tools[card['id']][1]['name'], card['name'])
         other = next(c for c in catalogue() if c['id'] == 'nirsoft')
         other_names = [t['name'] for t in other['tools']]
         self.assertIn('P1AE Scanner', other_names)
-        for removed in ('Siege', 'Eventvwr', 'ConsoleHostHistory', 'VirusTotal'):
+        for removed in ('Siege', 'Eventvwr', 'ConsoleHostHistory'):
             self.assertNotIn(removed, other_names)
         self.assertEqual(bridge._tools['nirsoft:new0'][1]['name'], 'PJ Cheat Scanner Lite')
 
@@ -185,7 +186,7 @@ class WebTests(unittest.TestCase):
             for c in catalogue() if c['id'] == 'nirsoft'
             for t in c['tools']
         }
-        self.assertEqual(len(cards), 30)
+        self.assertEqual(len(cards), 36)
         self.assertEqual(cards['nirsoft:new19']['kind'], 'exe')
         self.assertIn(
             'JD-GUI-style Java decompiler',
@@ -268,8 +269,8 @@ class WebTests(unittest.TestCase):
 
     def test_complete_catalogue(self):
         items = catalogue()
-        self.assertEqual(sum(len(c['tools']) for c in items), 117)
-        self.assertEqual(len(items), 8)
+        self.assertEqual(sum(len(c['tools']) for c in items), 184)
+        self.assertEqual(len(items), 13)
         for old, new in zip(CATEGORIES, items):
             self.assertEqual([t['name'] for t in old['tools']], [t['name'] for t in new['tools']])
             self.assertEqual([t['desc'] for t in old['tools']], [t['descriptions']['en'] for t in new['tools']])
@@ -278,8 +279,8 @@ class WebTests(unittest.TestCase):
         cards = {t['id']: t for c in catalogue() for t in c['tools']}
         self.assertEqual(cards['orbdiff:0']['kind'], 'exe')
         self.assertEqual(cards['scripts:0']['kind'], 'ps1')
-        self.assertEqual(sum(1 for t in cards.values() if t['kind'] == 'ps1'), 30)
-        self.assertEqual(sum(1 for t in cards.values() if t['kind'] == 'exe'), 87)
+        self.assertEqual(sum(1 for t in cards.values() if t['kind'] == 'ps1'), 43)
+        self.assertEqual(sum(1 for t in cards.values() if t['kind'] == 'exe'), 141)
         page = document()
         self.assertIn('tool-kind', page)
         self.assertIn('kindPs1', page)
@@ -294,10 +295,16 @@ class WebTests(unittest.TestCase):
     def test_detect_ac_category_and_tools_removed(self):
         ids = [c['id'] for c in CATEGORIES]
         self.assertNotIn('detect_ac', ids)
-        self.assertEqual(ids.index('redlotus') + 1, ids.index('nirsoft_utilities'))
+        self.assertEqual(ids.index('redlotus') + 1, ids.index('vigil'))
+        self.assertEqual(ids.index('vigil') + 1, ids.index('turkicc'))
+        self.assertEqual(ids.index('turkicc') + 1, ids.index('sorted'))
+        self.assertEqual(ids.index('sorted') + 1, ids.index('nirsoft_utilities'))
         self.assertEqual(ids.index('nirsoft_utilities') + 1, ids.index('ericzimmerman'))
         self.assertEqual(ids.index('ericzimmerman') + 1, ids.index('scripts'))
-        self.assertEqual(CATEGORIES[-1]['id'], 'dependencies')
+        self.assertEqual(ids.index('scripts') + 1, ids.index('sysinternals'))
+        self.assertEqual(ids.index('sysinternals') + 1, ids.index('nirsoft'))
+        self.assertEqual(ids.index('nirsoft') + 1, ids.index('dependencies'))
+        self.assertEqual(CATEGORIES[-1]['id'], 'websites')
         for tool in (t for c in CATEGORIES for t in c['tools']):
             self.assertNotEqual(tool.get('storage_category'), 'detect_ac')
             self.assertNotIn('detect.ac', tool.get('url') or '')

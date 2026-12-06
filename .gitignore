@@ -1,0 +1,51 @@
+# Python
+__pycache__/
+*.py[cod]
+*.pyd
+.pytest_cache/
+.mypy_cache/
+
+# Virtual environments and local builds
+.venv/
+venv/
+.build-venv*/
+build/
+dist/
+*.build/
+*.dist/
+*.onefile-build/
+nuitka-crash-report.xml
+
+# Generated previews and local test artifacts
+preview.html
+preview/
+tests/docs/
+SSTool+ Source Code/
+
+# Downloaded tools and temporary files
+tools/
+downloads/
+*.part
+*.log
+*.tmp
+*.bak
+
+# Local Windows helpers and binaries (source-only repository)
+*.bat
+*.cmd
+*.exe
+*.dll
+*.msi
+*.zip
+*.ico
+*.icns
+
+# Local configuration and secrets
+.env
+.env.*
+*.key
+*.pem
+*.pfx
+*.p12
+credentials*
+secrets*

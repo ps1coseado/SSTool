@@ -26,6 +26,8 @@ Para agregar herramientas a una categoria vacia solo agrega dicts nuevos a su
 lista "tools".
 """
 
+from core.extra_tools import EXTRA_TOOLS, NEW_CATEGORIES
+
 ERIC_ZIMMERMAN_TOOLS = [
     {
         'name': 'AmcacheParser',
@@ -1150,6 +1152,33 @@ CATEGORIES = [{'id': 'orbdiff',
              'url': 'https://javadl.oracle.com/webapps/download/AutoDL?BundleId=253606_2fde65a2208f40a5b5f4c844b0dff092',
              'id': 'dependencies:3',
              'storage_category': 'dependencies'}]}]
+
+
+# --- Extra buttons from SSTool 1.2.0 ---------------------------------------
+# Scaan tools deliberately stay inside Other Tools; DetectAC is not added.
+_CATEGORY_BY_ID = {category["id"]: category for category in CATEGORIES}
+for _category_id, _extra_tools in EXTRA_TOOLS.items():
+    _CATEGORY_BY_ID[_category_id]["tools"].extend(_extra_tools)
+
+_OTHER_TOOLS = _CATEGORY_BY_ID["nirsoft"]
+_VIGIL_NAMES = {"RegistryScanner", "TaskParser", "StegDetect"}
+_OTHER_TOOLS["tools"] = [
+    tool for tool in _OTHER_TOOLS["tools"] if tool["name"] not in _VIGIL_NAMES
+]
+
+_INSERT_AFTER = {
+    "vigil": "redlotus",
+    "turkicc": "vigil",
+    "sorted": "turkicc",
+    "sysinternals": "scripts",
+}
+for _category in NEW_CATEGORIES:
+    if _category["id"] == "websites":
+        CATEGORIES.append(_category)
+        continue
+    _anchor = _INSERT_AFTER[_category["id"]]
+    _index = next(i for i, item in enumerate(CATEGORIES) if item["id"] == _anchor)
+    CATEGORIES.insert(_index + 1, _category)
 
 
 def get_category(category_id):

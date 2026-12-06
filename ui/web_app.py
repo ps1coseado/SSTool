@@ -127,6 +127,8 @@ def _card(category_id, tool, index):
         ]
     if tool.get('warning'):
         card['warning'] = dict(tool['warning'])
+    if tool.get('browser_url'):
+        card['web'] = True
     return card
 
 

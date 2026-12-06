@@ -29,9 +29,16 @@ CATEGORY_ES = {
     "orbdiff": "Orbdiff/Otros",
     "spokwn": "MeowTonynoh",
     "redlotus": "Spokwn",
+    "nirsoft_utilities": "NirSoft",
+    "ericzimmerman": "Eric Zimmerman",
     "scripts": "Scripts",
     "nirsoft": "Otras herramientas",
     "dependencies": "Dependencias",
+    "vigil": "Vigil",
+    "turkicc": "Turkicc",
+    "sorted": "Sorted",
+    "sysinternals": "Sysinternals",
+    "websites": "Webs",
 }
 
 TOOL_DESC_ES = {
@@ -146,5 +153,5 @@ def category_label(category, language=DEFAULT_LANGUAGE):
 
 def tool_description(tool, language=DEFAULT_LANGUAGE):
     if language == "es":
-        return TOOL_DESC_ES.get(tool["name"], tool["desc"])
+        return tool.get("desc_es") or TOOL_DESC_ES.get(tool["name"], tool["desc"])
     return tool["desc"]
