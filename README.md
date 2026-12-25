@@ -1,1 +1,1 @@
-No volveré a actualizar la SSTool. Esta es la última actualización que se realizará, ya que no quiero seguir manteniendo este proyecto y me enfocaré en otras cosas más sencillas para las screenshares. 
+
