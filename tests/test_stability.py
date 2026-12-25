@@ -333,8 +333,103 @@ class PageTests(unittest.TestCase):
         self.assertIn('position:fixed', page.split('sstool-background')[1])
         self.assertIn('background:#000', page)
         self.assertIn('body::before', page)
-        self.assertNotIn('url("background.jpg")', page)
-        self.assertTrue(Path(web_app.asset_path('background.jpg')).is_file())
+
+    def test_animated_network_background_and_gray_secondary_theme(self):
+        page = web_app.document()
+        self.assertIn('id="sstool-network"', page)
+        self.assertIn('id="sstool-network-js"', page)
+        self.assertIn('#sstool-network{position:fixed', page)
+        self.assertIn('pointer-events:none', page.split('id="sstool-network-theme"')[1])
+        network = page.split('id="sstool-network-js"')[1].split('</script>')[0]
+        self.assertIn('raf=requestAnimationFrame(frame)', network)
+        self.assertIn('document.hidden', network)
+        self.assertIn("root.classList.contains('no-animations')", network)
+        self.assertIn('new MutationObserver(sync)', network)
+        self.assertIn("attributeFilter:['class']", network)
+        self.assertIn('cancelAnimationFrame(raf)', network)
+        self.assertNotIn('prefers-reduced-motion', network)
+        self.assertIn('step(dt)', network)
+        self.assertIn('html.no-animations #intro-frame{display:none!important}', page)
+        theme = page.split('id="sstool-network-theme"')[1].split('</style>')[0]
+        self.assertIn('--blue:#2e2f34', theme)
+        self.assertIn('--blue2:#85868c', theme)
+        self.assertIn('--bg:#000;', theme)
+        self.assertIn('--panel:rgba(0,0,0,.62)', theme)
+        self.assertIn("ctx.fillStyle='#000000'", page)
+        self.assertNotIn('#1b3590', theme)
+        self.assertNotIn('rgba(42,76,191', theme)
+        self.assertIn('background:transparent!important', theme)
+
+    def test_brand_has_one_santa_hat_over_both_s(self):
+        page = web_app.document()
+        brand_html = page.split('<span class="brand-name">', 1)[1].split('</span>', 1)[0]
+        self.assertEqual(brand_html.count('<svg class="santa-hat"'), 1)
+        self.assertNotIn('hat-1', brand_html)
+        self.assertNotIn('hat-2', brand_html)
+        self.assertTrue(brand_html.endswith('SSTool+'))
+        self.assertIn('fill="#c62828"', page)
+        self.assertIn('fill="#f8f8f8"', page)
+        self.assertIn('.brand-name .santa-hat{position:absolute;top:-11px;left:-2px;width:23px;height:17px', page)
+        self.assertIn('<rect x=".8" y="17.6" width="32.4" height="6.4" rx="3.2"', page)
+
+    def test_category_descriptions_match_requested_metadata(self):
+        page = web_app.document()
+        for snippet in (
+            "orbdiff:{en:'Tools made by Orbdiff - github.com/Orbdiff'",
+            "detect_ac:{en:'Tools made by detect.ac - detect.ac'",
+            "redlotus:{en:'Tools made by Spokwn - github.com/Spokwn'",
+            "vigil:{en:'Tools made by Inkenal - github.com/Inkenal'",
+            "dma_faker:{en:'Tools made to detect DMA & Fakers - multiple creators'",
+            "nirsoft_utilities:{en:'Tools made by NirSoft - Nirsoft.net'",
+            "ericzimmerman:{en:'Tools made by Eric Zimmerman - github.com/EricZimmerman'",
+            "scripts:{en:'Multi purpose .ps1 scripts made by multiple creators - DFIR analysis'",
+            "sysinternals:{en:'Tools made by Mark Russinovich - https://learn.microsoft.com/en-us/sysinternals/'",
+            "nirsoft:{en:'Multi purpose tools made by multiple creators - DFIR analysis'",
+            "websites:{en:'Multi purpose websites made by multiple creators - DFIR & Other things Analysis'",
+        ):
+            self.assertIn(snippet, page)
+
+    def test_sidebar_removes_category_counts_ctrl_f_hint_and_header(self):
+        page = web_app.document()
+        for gone in ('class="tab-count"', '.tab-count{', 'class="side-head"', 'class="side-count"',
+                     'id="cat-count"', 'id="side-title"', 'class="search-hint"', 'Ctrl+F'):
+            self.assertNotIn(gone, page)
+        self.assertIn('placeholder="Search every tool…"', page)
+        self.assertIn('id="settings-btn"', page)
+
+    def test_brand_and_settings_use_monochrome_motion(self):
+        page = web_app.document()
+        motion = page.split('id="sstool-mono-motion"')[1].split('</style>')[0]
+        theme = page.split('id="sstool-network-theme"')[1].split('</style>')[0]
+        self.assertIn('#000000', motion)
+        self.assertIn('#cfcfd6', motion)
+        self.assertIn('#settings-btn .nav-label', motion)
+        brand_rule = next(line for line in motion.splitlines() if line.startswith('#settings-btn .nav-label'))
+        self.assertNotIn('#fff', brand_rule.lower())
+        self.assertNotIn('#22d3ee', brand_rule)
+        self.assertIn('settings-gray-sweep', motion)
+        self.assertIn('settings-gear-pulse', motion)
+        self.assertIn('html.no-animations #settings-btn', motion)
+        self.assertIn('html.low-effects #settings-btn', motion)
+        self.assertNotIn('#ffffff', theme)
+        self.assertNotIn('#e6e6ea', theme)
+
+    def test_ascii_intro_is_grayscale(self):
+        page = web_app.document()
+        intro_css = page.split('id="sstool-intro-terminal"')[1].split('</style>')[0]
+        for old in ('#22d3ee', '#7dd3fc', '#7fb6cc', '#eaf8ff', '#5f8fa6', '#8fd6ee', '#b6e6f8'):
+            self.assertNotIn(old, intro_css)
+        self.assertIn('--it-ink:#f2f2f4', intro_css)
+        self.assertIn('--it-aqua:#b8b8be', intro_css)
+        pal = page.split('const PAL=[')[1].split('];')[0]
+        for old in ('#1f4fc4', '#2f6bff', '#4f86ff', '#86b0ff', '#b6d2ff', '#e2a56a',
+                    '80,170,230', '160,215,255'):
+            self.assertNotIn(old, pal)
+        self.assertIn("'#2f3036'", pal)
+        self.assertIn("'#ffffff'", pal)
+        skip = page.split('id="oceanica-skip-intro"')[1].split('</style>')[0]
+        for old in ('#7fb6cc', '#22d3ee', '#eaf8ff', '34,211,238'):
+            self.assertNotIn(old, skip)
 
     def test_gui_background_is_black_and_replaces_starfield(self):
         normal = web_app.document()
@@ -374,9 +469,6 @@ class PageTests(unittest.TestCase):
         self.assertIn('id="intro-sea"', page)
         self.assertIn('id="intro-canvas"', page)
         self.assertIn('createDeepOcean(', page)
-        self.assertNotIn('src="intro-ocean.mp4"', page)
-        self.assertTrue(Path(web_app.asset_path('intro-ocean.mp4')).is_file())
-        self.assertTrue(Path(web_app.asset_path('intro-ocean-poster.jpg')).is_file())
 
     def test_intro_koi_has_no_rectangular_panel_and_is_frame_limited(self):
         page = web_app.document()
@@ -385,15 +477,13 @@ class PageTests(unittest.TestCase):
         self.assertNotIn('filter:drop-shadow(0 0 26px', page)
         self.assertIn('if(lastDraw&&now-lastDraw<(calm?50:30))return;', page)
 
-    def test_prepare_page_writes_template_and_copies_legacy_assets(self):
+    def test_prepare_page_writes_template(self):
         with tempfile.TemporaryDirectory() as folder:
-            page, background, text = web_app._prepare_page(Path(folder), safe=False)
-            self.assertTrue(page.is_file() and background.is_file())
-            self.assertEqual(page.parent, background.parent)
+            page, text = web_app._prepare_page(Path(folder), safe=False)
+            self.assertTrue(page.is_file())
+            self.assertEqual(page, Path(folder) / 'interface.html')
             self.assertIn('id="sstool-background"', text)
-            self.assertNotIn('background.jpg', text)
-            self.assertTrue((Path(folder) / 'intro-ocean.mp4').is_file())
-            self.assertTrue((Path(folder) / 'intro-ocean-poster.jpg').is_file())
+            self.assertFalse((Path(folder) / 'background.jpg').exists())
 
     def test_failed_previous_start_enables_safe_mode_and_cleans_profile(self):
         with tempfile.TemporaryDirectory() as folder:
@@ -429,15 +519,8 @@ class PageTests(unittest.TestCase):
 class BrowserServerTests(unittest.TestCase):
     def setUp(self):
         self.folder = tempfile.TemporaryDirectory()
-        self.background = Path(self.folder.name) / 'background.jpg'
-        self.background.write_bytes(b'\xff\xd8jpeg')
-        self.video = Path(self.folder.name) / 'intro-ocean.mp4'
-        self.video.write_bytes(b'\x00\x00\x00\x18ftypmp42')
-        self.poster = Path(self.folder.name) / 'intro-ocean-poster.jpg'
-        self.poster.write_bytes(b'\xff\xd8poster')
         self.bridge = web_app.Bridge()
-        self.server = BrowserServer(self.bridge, '<!doctype html><html><head></head><body>hi</body></html>', self.background,
-                                    intro_video=self.video, intro_poster=self.poster)
+        self.server = BrowserServer(self.bridge, '<!doctype html><html><head></head><body>hi</body></html>')
         self.thread = threading.Thread(target=self.server._httpd.serve_forever, daemon=True)
         self.thread.start()
 
@@ -489,24 +572,13 @@ class BrowserServerTests(unittest.TestCase):
         self.assertEqual(self.request('POST', '/rpc', 'x' * 5000, headers)[0], 413)
         self.assertEqual(self.request('POST', '/rpc', 'not json', headers)[0], 400)
 
-    def test_wallpaper_is_served_and_close_stops_the_server(self):
-        status, data, _r = self.request('GET', '/background.jpg')
-        self.assertEqual((status, data[:2]), (200, b'\xff\xd8'))
+    def test_only_page_and_rpc_are_served_and_close_stops_the_server(self):
+        self.assertEqual(self.request('GET', '/background.jpg')[0], 404)
         self.assertEqual(self.request('GET', '/secret.txt')[0], 404)
         self.assertEqual(self.rpc('window_control', ['minimize'])[0], 200)
         self.assertFalse(self.server.stop.is_set())
         self.assertEqual(self.rpc('window_control', ['close'])[0], 200)
         self.assertTrue(self.server.stop.wait(2))
-
-    def test_intro_video_and_poster_are_served(self):
-        status, data, response = self.request('GET', '/intro-ocean.mp4')
-        self.assertEqual(status, 200)
-        self.assertEqual(data[:4], b'\x00\x00\x00\x18')
-        self.assertEqual(response.getheader('Content-Type'), 'video/mp4')
-        status, data, response = self.request('GET', '/intro-ocean-poster.jpg')
-        self.assertEqual(status, 200)
-        self.assertEqual(data[:2], b'\xff\xd8')
-        self.assertEqual(response.getheader('Content-Type'), 'image/jpeg')
 
     def test_window_controls_without_native_window_do_not_crash(self):
         self.assertFalse(web_app.Bridge().window_control('maximize'))

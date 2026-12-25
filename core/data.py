@@ -600,12 +600,7 @@ CATEGORIES = [{'id': 'orbdiff',
              'runner': 'powershell',
              'id': 'scripts:0',
              'storage_category': 'scripts'},
-            {'name': 'Lilith Script',
-             'desc': 'Detects multiple threats against a SS on a users PC',
-             'cmd_command': 'powershell -ExecutionPolicy Bypass -Command "iex (irm '
-                            '\'https://raw.githubusercontent.com/inkenal/rbw-SS-ps/refs/heads/main/Services.ps1\')"',
-             'id': 'scripts:1',
-             'storage_category': 'scripts'},
+            
             {'name': 'Lilith Services Enabler',
              'desc': 'Detects enabled and disabled services including their start up time and how they are '
                      'running letting us enable them or disable them.',
@@ -614,41 +609,6 @@ CATEGORIES = [{'id': 'orbdiff',
              'sha256': '359ff89de147527b2326af558f04b4cd9170e16bb2055354e2ecd7e74d36d236',
              'runner': 'powershell',
              'id': 'scripts:2',
-             'storage_category': 'scripts'},
-            {'name': 'Real Doomsday Detector',
-             'desc': "Detects Doomsday Client on the user's PC.",
-             'cmd_command': 'powershell -Command "Invoke-Expression (Invoke-RestMethod '
-                            '\'https://raw.githubusercontent.com/reala1-staff/DoomsdayScannerModified/refs/heads/main/Doomsday-scannerv3.ps1\')"',
-             'id': 'scripts:3',
-             'storage_category': 'scripts'},
-            {'name': 'Lilith DoomsDay Finder',
-             'desc': 'Fast runable script to detect DoomsDay client on a users PC',
-             'cmd_command': 'powershell -Command "Set-ExecutionPolicy Bypass -Scope Process; '
-                            'Invoke-Expression (Invoke-RestMethod '
-                            '\'https://raw.githubusercontent.com/praiselily/lilith-ps/refs/heads/main/DoomsdayFinder.ps1\')"',
-             'id': 'scripts:4',
-             'storage_category': 'scripts'},
-            {'name': 'VPN Detector',
-             'desc': 'Detects active VPN/Proxy active on the users PC.',
-             'path': 'VPNDetector.ps1',
-             'url': None,
-             'runner': 'powershell',
-             'embedded_script': "$ErrorActionPreference = 'Stop'\n"
-                                '$ip = (Invoke-WebRequest -UseBasicParsing '
-                                "'https://ifconfig.me/ip').Content.Trim()\n"
-                                '$result = Invoke-RestMethod -Uri '
-                                '"https://proxycheck.io/v2/${ip}?vpn=1&asn=1"\n'
-                                "$outputPath = Join-Path $env:TEMP 'proxy.json'\n"
-                                '$result | ConvertTo-Json -Depth 10 | Set-Content -LiteralPath $outputPath '
-                                '-Encoding UTF8\n'
-                                '$isProxy = $false\n'
-                                'if ($result.PSObject.Properties.Name -contains $ip) {\n'
-                                "    $isProxy = ($result.$ip.proxy -eq 'yes')\n"
-                                '}\n'
-                                'Write-Host "IP consultada: $ip"\n'
-                                'Write-Host "VPN/Proxy detectado: $isProxy"\n'
-                                'Write-Host "Resultado guardado en: $outputPath"\n',
-             'id': 'scripts:5',
              'storage_category': 'scripts'},
             {'name': 'RecordingKiller',
              'desc': 'Kill recording processes (or atleast try to)',
@@ -674,44 +634,8 @@ CATEGORIES = [{'id': 'orbdiff',
              'run_as_admin': True,
              'id': 'scripts:8',
              'storage_category': 'scripts'},
-            {'name': 'Journal Deleted Detector',
-             'desc': 'Detects deleted Journal',
-             'path': 'JournalDeletedDetector.ps1',
-             'runner': 'powershell',
-             'embedded_script': "Write-Host 'Time Changed Scanning...' -ForegroundColor Yellow\n"
-                                'try {\n'
-                                '  Get-EventLog -LogName Security -InstanceId 4616 -ErrorAction Stop | '
-                                'Select -ExpandProperty TimeGenerated\n'
-                                '} catch {\n'
-                                "  Write-Host 'Nothing found'\n"
-                                '}\n'
-                                "Write-Host ''\n"
-                                "Write-Host 'Journal Deleted logs scanning...' -ForegroundColor Yellow\n"
-                                "Write-Host ''\n"
-                                'try {\n'
-                                "    Get-WinEvent -FilterHashtable @{LogName='Application'; Id=3079} "
-                                '-ErrorAction Stop | Select-Object -ExpandProperty TimeCreated\n'
-                                '} catch {\n'
-                                "    Write-Host 'Nothing found...'\n"
-                                '}\n',
-             'id': 'orbdiff:18',
-             'storage_category': 'orbdiff'},
-            {'id': 'scripts:new0',
-             'name': 'SSITA Process Info',
-             'desc': 'The following script allows you to check certain services and processes. You will be '
-                     'able to view their status, uptime, suspended threads, and other additional data:',
-             'cmd_command': 'powershell -command "irm '
-                            'https://raw.githubusercontent.com/ScreenShareITA/ScreenShare/refs/heads/main/SSITAProcessInfo.ps1 '
-                            '| iex"',
-             'run_as_admin': True},
-            {'id': 'scripts:new1',
-             'name': 'PureIntent BAM',
-             'desc': 'A script almost identical to RedLotusBam, but with additional information. You will be '
-                     'able to view the Bam Entries.',
-             'cmd_command': 'powershell -command "irm '
-                            "'https://raw.githubusercontent.com/PureIntent/ScreenShare/main/Bam.ps1' | "
-                            'iex"',
-             'run_as_admin': True},
+            
+            
             {'id': 'scripts:new2',
              'name': 'P1AE Class Loader Dump',
              'desc': 'A PowerShell script that connects to the live `javaw.exe` and dumps all class loaders '
@@ -726,21 +650,13 @@ CATEGORIES = [{'id': 'orbdiff',
              'desc': 'Runs YarpLetapStan mod analyzer v6.0',
              'cmd_command': 'powershell -Command "Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass; Invoke-Expression (Invoke-RestMethod \'https://raw.githubusercontent.com/YarpLetapStan/PowershellScripts/refs/heads/main/YarpsModAnalyzer6.0.ps1\')"',
              'run_as_admin': True},
-            {'id': 'scripts:new4',
-             'name': 'Nicc Services Checker',
-             'desc': 'Run Nicc/Services-checker from GitHub',
-             'cmd_command': 'powershell -Command "Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass; Invoke-Expression (Invoke-RestMethod \'https://raw.githubusercontent.com/NiccBlahh/ServiceChecker/refs/heads/main/ServiceChecker.ps1\')"',
-             'run_as_admin': True},
+            
             {'id': 'scripts:new5',
              'name': 'Decrypt Blocker',
              'desc': 'Enumerates all system volumes (with letter, without letter and RAW).',
              'cmd_command': 'powershell -command "Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass; irm \'https://raw.githubusercontent.com/lea13245/decrypt-bitlocker/refs/heads/main/decrypt-bitlocker.ps1\' | iex"',
              'run_as_admin': True},
-            {'id': 'scripts:new6',
-             'name': 'Prefetch Integrity',
-             'desc': 'Analyzes Prefetch Integrity for Bypass Attempts',
-             'cmd_command': 'powershell -command "Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass; irm \'https://raw.githubusercontent.com/bacanoicua/Screenshare/main/RedLotusPrefetchIntegrityAnalyzer.ps1\' | iex"',
-             'run_as_admin': True},
+            
             {'id': 'scripts:new7',
              'name': 'JVM Inspector',
              'desc': 'The following script its going to get the actual processes of Java/Javaw to inspect the CommandLine of each one of the proceses it finds',
@@ -751,16 +667,7 @@ CATEGORIES = [{'id': 'orbdiff',
              'desc': 'The following script is going to let you detect class that have been loaded outside the conventional carpets like the mods, librery, processed mods, etc.',
              'cmd_command': 'powershell -command "Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass; irm \'https://raw.githubusercontent.com/p1aegg/powershell/refs/heads/main/ClassLoaderDump.ps1\' | iex"',
              'run_as_admin': True},
-            {'id': 'scripts:new9',
-             'name': 'Signatures',
-             'desc': 'The following script, will let you verify paths of archives that you save in a .txt file and it will tell you if it is that the archive is present in that route including if it haves a signature.',
-             'cmd_command': 'powershell -command "Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass; irm \'https://github.com/Orbdiff/powershell/raw/refs/heads/main/signaturesparser.ps1\' | iex"',
-             'run_as_admin': True},
-            {'id': 'scripts:new10',
-             'name': 'BAM Parser Script',
-             'desc': 'BAM Parser but in a script made by spokwn',
-             'cmd_command': 'powershell -command "Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass; irm \'https://raw.githubusercontent.com/spokwn/powershells/refs/heads/main/bamparser.ps1\' | iex"',
-             'run_as_admin': True},
+            
             {'id': 'scripts:new11',
              'name': 'PsicoChecker',
              'desc': 'Services, Registry, Eventlogs and basically a lot of stuff to help a ScreenSharer.',
@@ -770,24 +677,7 @@ CATEGORIES = [{'id': 'orbdiff',
              'info_page': 'https://github.com/Psicosiadov2/Script',
              'info_source': 'GitHub · Psicosiadov2/Script',
              'storage_category': 'scripts'},
-            {'id': 'scripts:new12',
-             'name': 'Pca-Files',
-             'desc': 'Analyzes PCA files',
-             'path': 'Pca-Files.ps1',
-             'bundled': 'Pca-Files.ps1',
-             'sha256': '465f589b12336e6a5ea8a56ae2546c39bacf1624fdcf704a1f57b93f1200caf5',
-             'runner': 'powershell',
-             'run_as_admin': True,
-             'storage_category': 'scripts'},
-            {'id': 'scripts:new13',
-             'name': 'ShellSearch',
-             'desc': 'Searches for suspicious commands in PowerShell',
-             'path': 'ShellSearch.ps1',
-             'bundled': 'ShellSearch.ps1',
-             'sha256': '73462080d14409aae641ab9eb6688cc501be1b21edad842a66cfd2b77477ec9d',
-             'runner': 'powershell',
-             'run_as_admin': True,
-             'storage_category': 'scripts'},
+            
             {'id': 'scripts:new14',
              'name': 'CommonDirectories',
              'desc': 'Scans the common directories',
@@ -821,15 +711,7 @@ CATEGORIES = [{'id': 'orbdiff',
              'info_page': 'https://github.com/praiselily/lilith-ps',
              'info_source': 'GitHub · praiselily/lilith-ps',
              'storage_category': 'scripts'},
-            {'id': 'scripts:new18',
-             'name': 'IHateScreenSharing (Lilith)',
-             'desc': 'Undoes anti-SS blocks: hosts, firewall, policies, Prefetch permissions…',
-             'cmd_command': 'powershell -NoProfile -ExecutionPolicy Bypass -Command "irm '
-                            '\'https://raw.githubusercontent.com/praiselily/lilith-ps/main/IHateScreensharing.ps1\' | iex"',
-             'warning': {'en': 'Modifies the system', 'es': 'Modifica el sistema'},
-             'info_page': 'https://github.com/praiselily/lilith-ps',
-             'info_source': 'GitHub · praiselily/lilith-ps',
-             'storage_category': 'scripts'}]},
+            ]},
  {'id': 'nirsoft',
   'label': 'Other Tools',
   'icon': '▣',
@@ -840,12 +722,6 @@ CATEGORIES = [{'id': 'orbdiff',
              'url': 'https://download848.mediafire.com/qxg9ql6sskpgZo9yrk-ifZ1oxSqcbBQNQ7lWHtfeePwr3AtVGhxknuNag19bNAPCaxuKSdojvhYZt6aP5nKf0vZv927Sd3EDQk1vEqSEFkWJh8UylEP6U4wwhX_IC-F3OVPEIdOEMlOX5NkdkGeN2K6CfFP3SXUVNeAnr-ZbPGew/3ejw2o0un4ggjr3/Jarabel.exe',
              'mediafire_page': 'https://www.mediafire.com/file/3ejw2o0un4ggjr3/Jarabel.exe/file',
              'id': 'nirsoft:0',
-             'storage_category': 'nirsoft'},
-            {'name': 'Luyten',
-             'desc': 'Luyten Java decompiler',
-             'path': 'Luyten.exe',
-             'url': 'https://cdn.discordapp.com/attachments/1538717453217959946/1554973528888049737/luyten-0.5.4.exe?backend=b2&ex=6abed573&is=6abd83f3&hm=374f5ffb5490a1720e9a2a78db1e11aa3c710c24eb625e794d94929f11b9cb76&',
-             'id': 'nirsoft:1',
              'storage_category': 'nirsoft'},
             {'name': 'Everything',
              'desc': 'Everything search engine',
@@ -861,8 +737,8 @@ CATEGORIES = [{'id': 'orbdiff',
                      'It makes accessing services and processes very easy, allowing us to dump and analyze '
                      'them to look for cheats. The most commonly used services are:',
              'path': 'systeminformer-build-canary-setup.exe',
-             'url': 'https://github.com/winsiderss/si-builds/releases/download/4.0.26255.346/systeminformer-build-canary-setup.exe',
-             'sha256': '094eeed9bca1857902f093d62fcff7f3ed11af87791b4d363724fb4955fbbbeb',
+             'url': 'https://github.com/winsiderss/si-builds/releases/download/4.0.26345.1956/systeminformer-build-canary-setup.exe',
+             'sha256': '321cd3c0265d24a0cdfc211f91a62d1fa66084469ecef10497ad1b827ec64030',
              'id': 'nirsoft:3',
              'storage_category': 'nirsoft'},
             {'name': 'MacroScanner',
@@ -872,14 +748,7 @@ CATEGORIES = [{'id': 'orbdiff',
              'run_as_admin': True,
              'id': 'nirsoft:4',
              'storage_category': 'nirsoft'},
-            {'name': 'Browser Checker',
-             'desc': 'This tool lets you scan a users browser for malicious cheat client website visits / '
-                     'will tell you if they downloaded a cheat client from that website',
-             'path': 'MSC.Browser.Scanner.Setup.1.0.0.exe',
-             'url': 'https://github.com/ricniclac2/msc-browser-scanner/releases/download/Beta/MSC.Browser.Scanner.Setup.1.0.0.exe',
-             'run_as_admin': True,
-             'id': 'nirsoft:6',
-             'storage_category': 'nirsoft'},
+            
             {'name': 'MarsPixelDumpAnalyzer',
              'desc': 'The tool allows you to analyze kernel live dumps and RAM dumps, generating output '
                      'folders where you can investigate a wide range of potential bypass and evasion '
@@ -905,33 +774,18 @@ CATEGORIES = [{'id': 'orbdiff',
              'run_as_admin': True,
              'id': 'orbdiff:17',
              'storage_category': 'orbdiff'},
-            {'name': 'RedLotus Mod Analyzer',
-             'desc': 'Automatically detects the running javaw.exe process and scans the mods currently '
-                     'loaded in memory.',
-             'path': 'RedLotusModAnalyzer.exe',
-             'url': 'https://github.com/ItzIceHere/RedLotus-Mod-Analyzer/releases/download/RL/RedLotusModAnalyzer.exe',
-             'sha256': '4b7af53b5407595abb8969e6bfe1dd6eba85553e541a26697ae1230a4561e853',
-             'id': 'orbdiff:16',
-             'storage_category': 'orbdiff'},
-            {'id': 'nirsoft:new0',
-             'name': 'PJ Cheat Scanner Lite',
-             'desc': 'Strings Checker',
-             'path': 'PJ Cheat Scanner Lite.exe',
-             'url': 'https://download1654.mediafire.com/r584sh99bnjgbzcG5THo9ys5vFwY53gaWv--_XJ_oElENsvd3KMrOy6jYtIDK-oDwV2sbbVJ_r-XZkHw4cij56s_U-MyK2o_b4NoKeyYZZYWYvQJNmbMo4om7_QCT0mESXgC29ocDq4QTz7C5VdpbpkLRvVdx7ri_cq4EXbygvIU/nnd6qzjzk2go1yk/PJ+Cheat+Scanner+Lite.exe',
-             'mediafire_page': 'https://www.mediafire.com/file/nnd6qzjzk2go1yk/PJ+Cheat+Scanner+Lite.exe/file',
-             'run_as_admin': True,
-             'storage_category': 'nirsoft'},
+            
             {'id': 'nirsoft:new6',
              'name': 'Velociraptor',
              'desc': 'Velociraptor is an endpoint visibility and collection tool. It collects host-based '
                      'state information with Velociraptor Query Language (VQL) queries and supports digital '
                      'forensics and incident response at scale.',
              'path': 'Velociraptor.exe',
-             'url': 'https://github.com/Velocidex/velociraptor/releases/download/v0.77.3/'
-                    'velociraptor-v0.77.3-windows-amd64.exe.gz',
-             'sha256': '0b9cd957e5605da74994a6c29934da9af0e3af9c9b808f2274c826fba32dc3ae',
-             'installed_sha256': '3d20a5a2d272e3eb2bccae4a80ebe469fc1a6f63eb4a8f8a586dbae356437d32',
-             'gzip': True,
+             'url': 'https://github.com/Velocidex/velociraptor/releases/download/v0.77.6/'
+                    'velociraptor-v0.77.6-windows-amd64.exe.gz',
+             'sha256': '851ea6880337a2a62b76abe43d5ce72bdbbbbf26c421db5c1e4253d70c31b1b6',
+             'installed_sha256': '7b7e345f920fdb5cce6929f65be94e581d292d6f9d834d9c65b9cacbad732863',
+                          'gzip': True,
              'run_as_admin': True,
              'storage_category': 'nirsoft'},
             {'id': 'nirsoft:new7',
@@ -980,32 +834,15 @@ CATEGORIES = [{'id': 'orbdiff',
              'sha256': '0f6cdf69fbe4f3394b26b581ccc2f037d16ba879da2effdd1f908bd8908203de',
              'run_as_admin': True,
              'storage_category': 'nirsoft'},
-            {'id': 'nirsoft:new5',
-             'name': 'LogFileParser',
-             'desc': "Analyzes the NTFS $LogFile (the file system's transaction log) and shows which files and "
-                     'folders were created, renamed or deleted. It also shows the $UsnJrnl records that are still '
-                     'stored inside the log.',
-             'path': 'LogFileParser.exe',
-             'bundled': 'LogFileParser.exe',
-             'sha256': 'c0802d307962152f753c8155ed49a5a60f1955237e469cf641f7836c11d02abb',
-             'run_as_admin': True,
-             'storage_category': 'nirsoft'},
-            {'id': 'nirsoft:new8',
-             'name': 'Jumplens',
-             'desc': 'Parses every Jump List on the PC (automatic/custom, ~RF*.TMP too) with a '
-                     'Microsoft-signed filter and CSV export',
-             'path': 'jumplens.exe',
-             'url': 'https://github.com/diquu/jumplens/releases/download/v1.0.0/jumplens.exe',
-             'sha256': '6117fae891a537e6dcb1a816e13747e3268fd090f8be6487169348cf89959f12',
-             'storage_category': 'nirsoft'},
+            
             {'id': 'nirsoft:new9',
              'name': 'Hayabusa',
              'desc': 'Threat hunting over event logs',
-             'path': 'Hayabusa/hayabusa-4.4.0-win-x64.exe',
-             'url': 'https://github.com/Yamato-Security/hayabusa/releases/download/v4.4.0/hayabusa-4.4.0-win-x64.zip',
-             'sha256': 'ec2670062531723856e278b058473512884e8c5b8d2d1ad60e48c0c868fbf339',
+             'path': 'Hayabusa/hayabusa-4.5.2-win-x64.exe',
+             'url': 'https://github.com/Yamato-Security/hayabusa/releases/download/v4.5.2/hayabusa-4.5.2-win-x64.zip',
+             'sha256': 'eeac5b15f40647ad478f1c2d33d41cc671eff61c718cefef1583b872fbdc4c0c',
              'archive': True,
-             'archive_entry': 'hayabusa-4.4.0-win-x64.exe',
+             'archive_entry': 'hayabusa-4.5.2-win-x64.exe',
              'presets': [
                  {'labels': {'en': "Alert timeline from this PC's logs → CSV + HTML report",
                              'es': 'Timeline de alertas de los logs de este PC → CSV + informe HTML'},
@@ -1040,37 +877,6 @@ CATEGORIES = [{'id': 'orbdiff',
              'always_download': True,
              'run_as_admin': True,
              'storage_category': 'nirsoft'},
-            {'id': 'nirsoft:new12',
-             'name': 'RegistryScanner',
-             'desc': 'Vigil Registry Scanner is a Windows tool for inspecting registry persistence, '
-                     'execution history, and suspicious file references. It lets you review findings, '
-                     'check file signatures, and export results for further investigation.',
-             'path': 'VigilsRegistryScanner.exe',
-             'url': 'https://github.com/Inkenal/RegistryScanner/releases/latest/download/VigilsRegistryScanner.exe',
-             'always_download': True,
-             'run_as_admin': True,
-             'storage_category': 'nirsoft'},
-            {'id': 'nirsoft:new13',
-             'name': 'TaskParser',
-             'desc': 'Vigils Task Parser is a Windows desktop tool for inspecting scheduled tasks and '
-                     'finding signs of suspicious activity or persistence. It shows task actions, '
-                     'arguments, triggers, signatures, and related registry entries in a searchable '
-                     'table.',
-             'path': 'VigilsTaskParser.exe',
-             'url': 'https://github.com/Inkenal/TaskParser/releases/latest/download/VigilsTaskParser.exe',
-             'always_download': True,
-             'run_as_admin': True,
-             'storage_category': 'nirsoft'},
-            {'id': 'nirsoft:new14',
-             'name': 'StegDetect',
-             'desc': "Vigils StegDetect is a Windows desktop tool that checks whether a file's contents "
-                     'match its extension and looks for signs of hidden data in supported images and '
-                     'audio files.',
-             'path': 'VigilsStegDetect.exe',
-             'url': 'https://github.com/Inkenal/StegDetect/releases/latest/download/VigilsStegDetect.exe',
-             'always_download': True,
-             'run_as_admin': True,
-             'storage_category': 'nirsoft'},
             {'id': 'nirsoft:new15',
              'name': 'Disk Drill',
              'desc': 'Disk Drill data recovery software for PC can help recover deleted files and data lost '
@@ -1100,28 +906,17 @@ CATEGORIES = [{'id': 'orbdiff',
              'info_page': 'https://www.magnetforensics.com/resources/magnet-ram-capture/',
              'info_source': 'Magnet Forensics',
              'storage_category': 'nirsoft'},
-            {'id': 'nirsoft:new18',
-             'name': 'Sakura Scanner',
-             'desc': 'Forensic scanner for Minecraft screenshares: confirms whether a file (.exe, .dll, .jar...) '
-                     'ran in the current instance (since the last boot or Java session). It only counts real '
-                     'evidence: BAM, Prefetch, PCA, UserAssist, events and memory from DPS, DiagTrack, PcaSvc '
-                     'and CSRSS. No false positives. C++ / ImGui, read-only.',
-             'path': 'SakuraScanner.exe',
-             'url': 'https://github.com/ScaanSs/Sakura-Scanner/releases/download/1.1.0/SakuraScanner.exe',
-             'sha256': 'd664bfc7a576c86af3ba929f682d0b444316ce87b1e9757794242f003a31c086',
-             'run_as_admin': True,
-             'storage_category': 'nirsoft'},
+            
             {'id': 'nirsoft:new19',
              'name': 'JarSentinel',
              'desc': 'JD-GUI-style Java decompiler and cheat detector for Minecraft mods. It marks the exact '
                      'class and line of each finding, decrypts strings by emulation, detects behavior-based '
                      'automation (Grim-style), links classes, finds class tweakers, and verifies the origin on '
                      'Modrinth/CurseForge.',
-             'path': 'JarSentinel.jar',
-             'url': 'https://github.com/ScaanSs/JarSentinel/releases/download/v1.1.0/JarSentinel.jar',
-             'sha256': 'd986fcae5270e29edde6eb00edd7f0c4dbd395228a5833eb622dcc5108e56f3e',
-             'runner': 'java',
-             'storage_category': 'nirsoft'}]},
+             'path': 'JarSentinel-1.4.1.exe',
+             'url': 'https://github.com/ScaanSs/JarSentinel/releases/download/v1.4.1/JarSentinel-1.4.1.exe',
+             'sha256': 'c3ebec1627f76c62975aee547e3d03770be77a88005a27ca5aa0ec6eee68ad2d',
+                          'storage_category': 'nirsoft'}]},
  {'id': 'dependencies',
   'label': 'Dependencies',
   'icon': '',
@@ -1153,32 +948,21 @@ CATEGORIES = [{'id': 'orbdiff',
              'id': 'dependencies:3',
              'storage_category': 'dependencies'}]}]
 
-
-# --- Extra buttons from SSTool 1.2.0 ---------------------------------------
-# Scaan tools deliberately stay inside Other Tools; DetectAC is not added.
 _CATEGORY_BY_ID = {category["id"]: category for category in CATEGORIES}
 for _category_id, _extra_tools in EXTRA_TOOLS.items():
     _CATEGORY_BY_ID[_category_id]["tools"].extend(_extra_tools)
 
-_OTHER_TOOLS = _CATEGORY_BY_ID["nirsoft"]
-_VIGIL_NAMES = {"RegistryScanner", "TaskParser", "StegDetect"}
-_OTHER_TOOLS["tools"] = [
-    tool for tool in _OTHER_TOOLS["tools"] if tool["name"] not in _VIGIL_NAMES
-]
-
 _INSERT_AFTER = {
+    "detect_ac": "spokwn",
     "vigil": "redlotus",
-    "turkicc": "vigil",
-    "sorted": "turkicc",
+    "dma_faker": "vigil",
     "sysinternals": "scripts",
+    "websites": "dependencies",
 }
 for _category in NEW_CATEGORIES:
-    if _category["id"] == "websites":
-        CATEGORIES.append(_category)
-        continue
-    _anchor = _INSERT_AFTER[_category["id"]]
-    _index = next(i for i, item in enumerate(CATEGORIES) if item["id"] == _anchor)
-    CATEGORIES.insert(_index + 1, _category)
+    _anchor = next(cat for cat in CATEGORIES
+                   if cat["id"] == _INSERT_AFTER[_category["id"]])
+    CATEGORIES.insert(CATEGORIES.index(_anchor) + 1, _category)
 
 
 def get_category(category_id):

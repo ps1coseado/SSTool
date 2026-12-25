@@ -15,7 +15,6 @@ import threading
 import time
 import webbrowser
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
-from pathlib import Path
 from urllib.parse import parse_qs, urlparse
 
 from core.diagnostics import get_logger
@@ -42,13 +41,10 @@ setInterval(()=>rpc('ping',[]).catch(()=>{}),%BEAT%);})();</script>
 
 
 class BrowserServer:
-    def __init__(self, bridge, page_html, background_path=None, intro_video=None, intro_poster=None):
+    def __init__(self, bridge, page_html):
         self.bridge = bridge
         self.token = secrets.token_urlsafe(24)
         self.page_html = page_html
-        self.background = Path(background_path) if background_path else None
-        self.intro_video = Path(intro_video) if intro_video else None
-        self.intro_poster = Path(intro_poster) if intro_poster else None
         self.stop = threading.Event()
         self.last_seen = time.monotonic()
         self.loaded = False
@@ -102,21 +98,6 @@ class BrowserServer:
                     server.last_seen = time.monotonic()
                     return self._send(200, server.page(), "text/html; charset=utf-8",
                                       {"Content-Security-Policy": CSP, "X-Frame-Options": "DENY"})
-                if parsed.path == "/background.jpg" and server.background and server.background.is_file():
-                    try:
-                        return self._send(200, server.background.read_bytes(), "image/jpeg")
-                    except OSError:
-                        return self._send(404, b"not found")
-                if parsed.path == "/intro-ocean.mp4" and server.intro_video and server.intro_video.is_file():
-                    try:
-                        return self._send(200, server.intro_video.read_bytes(), "video/mp4")
-                    except OSError:
-                        return self._send(404, b"not found")
-                if parsed.path == "/intro-ocean-poster.jpg" and server.intro_poster and server.intro_poster.is_file():
-                    try:
-                        return self._send(200, server.intro_poster.read_bytes(), "image/jpeg")
-                    except OSError:
-                        return self._send(404, b"not found")
                 return self._send(404, b"not found")
 
             do_HEAD = do_GET

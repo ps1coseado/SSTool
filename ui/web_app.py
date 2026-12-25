@@ -20,11 +20,6 @@ from core.tool_info import AUTHOR_GITHUB, to_english, tool_info
 from core.paths import data_dir
 from core.windows_shell import asset_path
 
-BACKGROUND_FILE = 'background.jpg'
-INTRO_VIDEO_FILE = 'intro-ocean.mp4'
-INTRO_POSTER_FILE = 'intro-ocean-poster.jpg'
-
-
 CATEGORY_PAGES = {'nirsoft_utilities': 'https://www.nirsoft.net/'}
 
 _CATALOGUE_BLOCK = re.compile(
@@ -62,22 +57,22 @@ _INTRO_SKIP_SCRIPT = """
 #intro-frame #intro-label::before{
   content:'Click to skip....';
   display:inline-block;
-  background:linear-gradient(90deg,#7fb6cc 0%,#eaf8ff 28%,#22d3ee 50%,#eaf8ff 72%,#7fb6cc 100%);
+  background:linear-gradient(90deg,#8f9097 0%,#f2f2f4 28%,#c6c6cc 50%,#f2f2f4 72%,#8f9097 100%);
   background-size:220% 100%;
   -webkit-background-clip:text;
   background-clip:text;
   color:transparent;
   -webkit-text-fill-color:transparent;
   animation:oc-skip-shimmer 2.2s linear infinite,oc-skip-breathe 1.7s ease-in-out infinite;
-  filter:drop-shadow(0 0 6px rgba(34,211,238,.28));
+  filter:drop-shadow(0 0 6px rgba(214,214,220,.28));
 }
 @keyframes oc-skip-shimmer{from{background-position:0% 50%}to{background-position:220% 50%}}
 @keyframes oc-skip-breathe{0%,100%{opacity:.78}50%{opacity:1}}
-#intro-frame:hover #intro-label::before{filter:drop-shadow(0 0 9px rgba(34,211,238,.55))}
-#intro-frame:focus-visible{outline:1px solid rgba(34,211,238,.7);outline-offset:-4px}
+#intro-frame:hover #intro-label::before{filter:drop-shadow(0 0 9px rgba(214,214,220,.55))}
+#intro-frame:focus-visible{outline:1px solid rgba(214,214,220,.7);outline-offset:-4px}
 html.low-effects #intro-label::before{
   animation:oc-skip-breathe 1.7s ease-in-out infinite;
-  background:none;color:#eaf8ff;-webkit-text-fill-color:#eaf8ff;filter:none;
+  background:none;color:#f2f2f4;-webkit-text-fill-color:#f2f2f4;filter:none;
 }
 </style>
 <script id="oceanica-skip-intro-js">
@@ -127,8 +122,6 @@ def _card(category_id, tool, index):
         ]
     if tool.get('warning'):
         card['warning'] = dict(tool['warning'])
-    if tool.get('browser_url'):
-        card['web'] = True
     return card
 
 
@@ -138,12 +131,8 @@ def catalogue():
             for c in CATEGORIES]
 
 
-def document(background=BACKGROUND_FILE, safe=False):
-    """HTML final. La plantilla es autosuficiente: catálogo, estilos y animaciones propios.
-
-    ``background`` se conserva por compatibilidad con llamadas antiguas; la GUI
-    actual trae su propio fondo ASCII y no necesita que se inyecte nada.
-    """
+def document(safe=False):
+    """HTML final con el catalogo embebido en la plantilla."""
     page = Path(asset_path('interface-template.html')).read_text(encoding='utf-8')
     catalogue_json = json.dumps(
         catalogue(), ensure_ascii=True
@@ -477,25 +466,8 @@ def _write_atomic(path, text):
             pass
 
 
-def _copy_if_changed(source, target):
-    try:
-        if target.exists() and target.stat().st_size == source.stat().st_size:
-            return True
-        shutil.copyfile(source, target)
-        return True
-    except OSError:
-        get_logger().warning('No se pudo copiar el fondo a %s', target, exc_info=True)
-        return False
-
-
 def _prepare_page(folder, safe):
-    """Deja interface.html, background.jpg y el video del intro juntos en una carpeta escribible."""
-    background = folder / BACKGROUND_FILE
-    _copy_if_changed(Path(asset_path(BACKGROUND_FILE)), background)
-    for name in (INTRO_VIDEO_FILE, INTRO_POSTER_FILE):
-        source = Path(asset_path(name))
-        if source.is_file():
-            _copy_if_changed(source, folder / name)
+    """Escribe la interfaz generada en una carpeta escribible."""
     page = folder / 'interface.html'
     html_text = document(safe=safe)
     try:
@@ -504,7 +476,7 @@ def _prepare_page(folder, safe):
         # Archivo bloqueado (antivirus, instancia anterior): usa un nombre unico.
         page = folder / f'interface-{os.getpid()}.html'
         _write_atomic(page, html_text)
-    return page, background, html_text
+    return page, html_text
 
 
 def _begin_start(folder, force_safe):
@@ -545,7 +517,7 @@ def _run_webview(bridge, page, folder, safe, flag):
     bridge._window = webview.create_window(
         'SSTool+', url=page.as_uri(), js_api=bridge,
         width=1180, height=820, min_size=(760, 540), frameless=True,
-        easy_drag=False, resizable=True, fullscreen=False, background_color='#02080f')
+        easy_drag=False, resizable=True, fullscreen=False, background_color='#09090b')
 
     def remove_native_frame():
         if sys.platform != 'win32':
@@ -565,7 +537,7 @@ def _run_webview(bridge, page, folder, safe, flag):
                     pass
 
             def install():
-                # El icono del ejecutable (assets/SSToolPlus.ico) lo incrusta PyInstaller con SSTool+.spec.
+                # El icono del ejecutable (assets/stool_logo.ico) lo incrusta PyInstaller con SSTool+.spec.
                 enforce()
                 native.StyleChanged += enforce
                 native.SizeChanged += enforce
@@ -592,11 +564,9 @@ def _tell_user(message):
             pass
 
 
-def _run_browser(bridge, html_text, background, flag):
+def _run_browser(bridge, html_text, flag):
     from ui.web_server import BrowserServer
-    server = BrowserServer(bridge, html_text, background,
-                           intro_video=asset_path(INTRO_VIDEO_FILE),
-                           intro_poster=asset_path(INTRO_POSTER_FILE))
+    server = BrowserServer(bridge, html_text)
     _clear_flag(flag)
     server.run(on_open_failed=lambda url: _tell_user(
         'SSTool+ could not open your browser automatically. Open this address manually:\n' + url))
@@ -616,7 +586,7 @@ def _run(argv=None):
     workspace.prepare_tools_root()
     folder = data_dir()
     safe, flag = _begin_start(folder, '--safe' in argv or os.environ.get('SSTOOL_SAFE') == '1')
-    page, background, html_text = _prepare_page(folder, safe)
+    page, html_text = _prepare_page(folder, safe)
     bridge = Bridge()
     bridge._loaded = False
     mode = 'browser' if ('--browser' in argv or os.environ.get('SSTOOL_BROWSER') == '1') \
@@ -631,4 +601,4 @@ def _run(argv=None):
             if bridge._loaded:
                 raise  # ya se uso la app: no abrir un navegador inesperadamente
         log.warning('Cambiando al modo navegador')
-    _run_browser(bridge, html_text, background, flag)
+    _run_browser(bridge, html_text, flag)

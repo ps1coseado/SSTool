@@ -54,9 +54,6 @@ class ReferenceToolsTests(unittest.TestCase):
             "Harddisk Converter (Lilith)": (
                 "https://raw.githubusercontent.com/praiselily/lilith-ps/main/HarddiskConverter.ps1"
             ),
-            "IHateScreenSharing (Lilith)": (
-                "https://raw.githubusercontent.com/praiselily/lilith-ps/main/IHateScreensharing.ps1"
-            ),
         }
         for name, url in expected.items():
             tool = tools[name]
@@ -71,37 +68,23 @@ class ReferenceToolsTests(unittest.TestCase):
             self.assertIn("/d /k powershell -NoProfile -ExecutionPolicy Bypass", command)
             self.assertIn(url, command)
             self.assertEqual(tool["info_page"], "https://github.com/praiselily/lilith-ps")
-        self.assertEqual(
-            tools["IHateScreenSharing (Lilith)"]["warning"],
-            {"en": "Modifies the system", "es": "Modifica el sistema"},
-        )
+        self.assertNotIn("IHateScreenSharing (Lilith)", tools)
 
-    def test_jumplens_matches_the_reference(self):
-        tool = all_tools()["Jumplens"]
-        self.assertEqual(tool["path"], "jumplens.exe")
-        self.assertEqual(
-            tool["url"],
-            "https://github.com/diquu/jumplens/releases/download/v1.0.0/jumplens.exe",
-        )
-        self.assertEqual(
-            tool["sha256"],
-            "6117fae891a537e6dcb1a816e13747e3268fd090f8be6487169348cf89959f12",
-        )
-        self.assertEqual(tool_kind(tool), "exe")
-        self.assertFalse(_is_console_tool(tool))
+    def test_removed_jumplens_is_absent(self):
+        self.assertNotIn("Jumplens", all_tools())
 
     def test_hayabusa_extracts_the_full_package_and_keeps_its_presets(self):
         tool = all_tools()["Hayabusa"]
-        self.assertEqual(tool["path"], "Hayabusa/hayabusa-4.4.0-win-x64.exe")
-        self.assertEqual(tool["archive_entry"], "hayabusa-4.4.0-win-x64.exe")
+        self.assertEqual(tool["path"], "Hayabusa/hayabusa-4.5.2-win-x64.exe")
+        self.assertEqual(tool["archive_entry"], "hayabusa-4.5.2-win-x64.exe")
         self.assertTrue(tool["archive"])
         self.assertEqual(
             tool["url"],
-            "https://github.com/Yamato-Security/hayabusa/releases/download/v4.4.0/hayabusa-4.4.0-win-x64.zip",
+            "https://github.com/Yamato-Security/hayabusa/releases/download/v4.5.2/hayabusa-4.5.2-win-x64.zip",
         )
         self.assertEqual(
             tool["sha256"],
-            "ec2670062531723856e278b058473512884e8c5b8d2d1ad60e48c0c868fbf339",
+            "eeac5b15f40647ad478f1c2d33d41cc671eff61c718cefef1583b872fbdc4c0c",
         )
         self.assertEqual(len(tool["presets"]), 2)
         self.assertEqual(
@@ -142,16 +125,16 @@ class ReferenceToolsTests(unittest.TestCase):
             "Timeline de alertas de los logs de este PC → CSV + informe HTML",
         )
         self.assertEqual(
-            cards["scripts:new18"]["warning"],
-            {"en": "Modifies the system", "es": "Modifica el sistema"},
+            cards["scripts:ref3"]["warning"],
+            {"en": "Adds a Defender exclusion.", "es": "Añade una exclusión en Defender."},
         )
         page = document()
         self.assertIn("tool-warning", page)
-        self.assertIn('"warning": {"en": "Modifies the system"', page)
+        self.assertIn("Adds a Defender exclusion.", page)
 
     def test_launch_wiring_for_the_new_tools(self):
         tools = all_tools()
-        lilith = tools["IHateScreenSharing (Lilith)"]
+        lilith = tools["Signed Scheduled Tasks (Lilith)"]
         with patch("core.launcher._download_tool") as download, patch(
             "core.launcher._run_tool", return_value=False
         ) as run:
@@ -160,7 +143,7 @@ class ReferenceToolsTests(unittest.TestCase):
         run.assert_called_once_with(None, lilith)
 
         for name, category, expected_path in (
-            ("Hayabusa", "nirsoft", r"C:\tools\Hayabusa\hayabusa-4.4.0-win-x64.exe"),
+            ("Hayabusa", "nirsoft", r"C:\tools\Hayabusa\hayabusa-4.5.2-win-x64.exe"),
             ("HxD", "nirsoft", r"C:\tools\HxD\HxDSetup.exe"),
             ("Meow Novovare Fucker", "spokwn", r"C:\tools\MeowNovowareFucker.exe"),
         ):

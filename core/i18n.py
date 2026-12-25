@@ -35,10 +35,11 @@ CATEGORY_ES = {
     "nirsoft": "Otras herramientas",
     "dependencies": "Dependencias",
     "vigil": "Vigil",
-    "turkicc": "Turkicc",
+    "dma_faker": "DMA & Faker",
     "sorted": "Sorted",
     "sysinternals": "Sysinternals",
     "websites": "Webs",
+    "detect_ac": "Detect.ac",
 }
 
 TOOL_DESC_ES = {

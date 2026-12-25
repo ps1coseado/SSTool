@@ -38,13 +38,26 @@ class WebTests(unittest.TestCase):
     def test_requested_moves_and_script_commands(self):
         other = next(c for c in CATEGORIES if c['id'] == 'nirsoft')
         names = [t['name'] for t in other['tools']]
-        self.assertLess(names.index('PJ Cheat Scanner Lite'), names.index('Velociraptor'))
+        self.assertNotIn('PJ Cheat Scanner Lite', names)
+        self.assertNotIn('Jumplens', names)
         self.assertLess(names.index('Velociraptor'), names.index('FTK Imager'))
-        for removed in ('Siege', 'Eventvwr', 'ConsoleHostHistory'):
+        for removed in ('Siege', 'Eventvwr', 'ConsoleHostHistory', 'VirusTotal',
+                        'Luyten', 'PJ Cheat Scanner Lite', 'Jumplens',
+                        'HateFileless (HateTools)', 'AstralChecker (HateTools)',
+                        "Critical's Carve"):
             self.assertNotIn(removed, names)
         scripts = next(c for c in CATEGORIES if c['id'] == 'scripts')
         by_name = {t['name']: t for t in scripts['tools']}
-        for t in (by_name['Class Loader Dump'], by_name['Signatures'], by_name['BAM Parser Script']):
+        for removed in ('Signatures', 'Real Doomsday Detector', 'Lilith DoomsDay Finder',
+                        'VPN Detector', 'Journal Deleted Detector', 'Pca-Files',
+                        'DoomsDayDetector', 'AnyDesk (Spokwn)', 'RedLotus BAM', 'Signatures (Spokwn)',
+            'Spokwn-Collect (Lilith)', 'IHateScreenSharing (Lilith)', 'BAM Parser Script',
+            'Prefetch Integrity', 'Nicc Services Checker', 'PureIntent BAM',
+            'SSITA Process Info', 'Streams (Spokwn)', 'Lilith Script', 'ShellSearch',
+            'LogFileParser', 'RedLotus Mod Analyzer', 'ChangeReg (HateTools)',
+            'Browser Checker', 'Sakura Scanner', 'JVM Fucker (Roxi)'):
+            self.assertNotIn(removed, by_name)
+        for t in (by_name['Class Loader Dump'],):
             self.assertTrue(t['run_as_admin'])
             self.assertTrue(t['cmd_command'].startswith('powershell '))
             self.assertNotIn('https\\:', t['cmd_command'])
@@ -75,8 +88,7 @@ class WebTests(unittest.TestCase):
         for name in ('BAMParser', 'PrefetchParser', 'BAMDeletedKeys', 'ActivitiesCache', 'PathsParser', 'ProcessParser', 'PcaSvcExecuted'):
             self.assertTrue(tools[name]['run_as_admin'])
             self.assertTrue(tools[name]['url'].startswith('https://github.com/spokwn/'))
-        self.assertIn('Espouken', tools)
-        self.assertTrue(tools['Espouken']['url'].startswith('https://github.com/spokwn/'))
+        self.assertNotIn('Espouken Tool', tools)
 
     def test_desktop_starts_movable_with_explicit_title_drag_region(self):
         import tempfile
@@ -95,15 +107,16 @@ class WebTests(unittest.TestCase):
     def test_relocated_cards_keep_their_original_actions(self):
         bridge = Bridge()
         cards = [t for c in catalogue() for t in c['tools']]
-        self.assertEqual(len({t['id'] for t in cards}), 184)
+        self.assertEqual(len({t['id'] for t in cards}), 168)
         for card in cards:
             self.assertEqual(bridge._tools[card['id']][1]['name'], card['name'])
         other = next(c for c in catalogue() if c['id'] == 'nirsoft')
         other_names = [t['name'] for t in other['tools']]
         self.assertIn('P1AE Scanner', other_names)
-        for removed in ('Siege', 'Eventvwr', 'ConsoleHostHistory'):
+        for removed in ('Siege', 'Eventvwr', 'ConsoleHostHistory', 'VirusTotal'):
             self.assertNotIn(removed, other_names)
-        self.assertEqual(bridge._tools['nirsoft:new0'][1]['name'], 'PJ Cheat Scanner Lite')
+        self.assertNotIn('nirsoft:new0', bridge._tools)
+        self.assertNotIn('sorted', [c['id'] for c in catalogue()])
 
     def test_progress_is_bounded_and_does_not_wait_for_renderer(self):
         bridge = Bridge()
@@ -144,6 +157,7 @@ class WebTests(unittest.TestCase):
     def test_logo_click_opens_author_github(self):
         page = document()
         self.assertIn('author.onclick', page)
+        self.assertNotIn('brand-logo', page)
         self.assertIn("api.open_link('github')", page)
         self.assertIn('https://github.com/ps1coseado', page)
 
@@ -154,7 +168,6 @@ class WebTests(unittest.TestCase):
             'Disk Drill': 'nirsoft:new15',
             'Hollows Hunter': 'nirsoft:new16',
             'Magnet RAM Capture': 'nirsoft:new17',
-            'Sakura Scanner': 'nirsoft:new18',
             'JarSentinel': 'nirsoft:new19',
         }
         for name, tool_id in expected.items():
@@ -173,20 +186,17 @@ class WebTests(unittest.TestCase):
         )
         self.assertNotIn('url', tools['Magnet RAM Capture'])
         self.assertEqual(
-            tools['Sakura Scanner']['url'],
-            'https://github.com/ScaanSs/Sakura-Scanner/releases/download/1.1.0/SakuraScanner.exe',
-        )
-        self.assertEqual(
             tools['JarSentinel']['url'],
-            'https://github.com/ScaanSs/JarSentinel/releases/download/v1.1.0/JarSentinel.jar',
+            'https://github.com/ScaanSs/JarSentinel/releases/download/v1.4.1/JarSentinel-1.4.1.exe',
         )
-        self.assertEqual(tools['JarSentinel']['runner'], 'java')
+        self.assertEqual(tools['JarSentinel']['path'], 'JarSentinel-1.4.1.exe')
+        self.assertNotIn('runner', tools['JarSentinel'])
         cards = {
             t['id']: t
             for c in catalogue() if c['id'] == 'nirsoft'
             for t in c['tools']
         }
-        self.assertEqual(len(cards), 36)
+        self.assertEqual(len(cards), 26)
         self.assertEqual(cards['nirsoft:new19']['kind'], 'exe')
         self.assertIn(
             'JD-GUI-style Java decompiler',
@@ -269,7 +279,7 @@ class WebTests(unittest.TestCase):
 
     def test_complete_catalogue(self):
         items = catalogue()
-        self.assertEqual(sum(len(c['tools']) for c in items), 184)
+        self.assertEqual(sum(len(c['tools']) for c in items), 168)
         self.assertEqual(len(items), 13)
         for old, new in zip(CATEGORIES, items):
             self.assertEqual([t['name'] for t in old['tools']], [t['name'] for t in new['tools']])
@@ -279,8 +289,8 @@ class WebTests(unittest.TestCase):
         cards = {t['id']: t for c in catalogue() for t in c['tools']}
         self.assertEqual(cards['orbdiff:0']['kind'], 'exe')
         self.assertEqual(cards['scripts:0']['kind'], 'ps1')
-        self.assertEqual(sum(1 for t in cards.values() if t['kind'] == 'ps1'), 43)
-        self.assertEqual(sum(1 for t in cards.values() if t['kind'] == 'exe'), 141)
+        self.assertEqual(sum(1 for t in cards.values() if t['kind'] == 'ps1'), 23)
+        self.assertEqual(sum(1 for t in cards.values() if t['kind'] == 'exe'), 145)
         page = document()
         self.assertIn('tool-kind', page)
         self.assertIn('kindPs1', page)
@@ -292,23 +302,42 @@ class WebTests(unittest.TestCase):
         self.assertFalse(bridge.launch({'command':'bad'})['accepted'])
         self.assertFalse(bridge.open_link('https://example.com'))
 
-    def test_detect_ac_category_and_tools_removed(self):
+    def test_detect_ac_category_follows_spokwn_without_anydesk(self):
         ids = [c['id'] for c in CATEGORIES]
-        self.assertNotIn('detect_ac', ids)
+        self.assertEqual(ids.index('spokwn') + 1, ids.index('detect_ac'))
+        self.assertEqual(ids.index('detect_ac') + 1, ids.index('redlotus'))
         self.assertEqual(ids.index('redlotus') + 1, ids.index('vigil'))
-        self.assertEqual(ids.index('vigil') + 1, ids.index('turkicc'))
-        self.assertEqual(ids.index('turkicc') + 1, ids.index('sorted'))
-        self.assertEqual(ids.index('sorted') + 1, ids.index('nirsoft_utilities'))
+        self.assertEqual(ids.index('vigil') + 1, ids.index('dma_faker'))
+        self.assertEqual(ids.index('dma_faker') + 1, ids.index('nirsoft_utilities'))
         self.assertEqual(ids.index('nirsoft_utilities') + 1, ids.index('ericzimmerman'))
         self.assertEqual(ids.index('ericzimmerman') + 1, ids.index('scripts'))
         self.assertEqual(ids.index('scripts') + 1, ids.index('sysinternals'))
         self.assertEqual(ids.index('sysinternals') + 1, ids.index('nirsoft'))
         self.assertEqual(ids.index('nirsoft') + 1, ids.index('dependencies'))
+        self.assertEqual(ids.index('dependencies') + 1, ids.index('websites'))
         self.assertEqual(CATEGORIES[-1]['id'], 'websites')
-        for tool in (t for c in CATEGORIES for t in c['tools']):
-            self.assertNotEqual(tool.get('storage_category'), 'detect_ac')
-            self.assertNotIn('detect.ac', tool.get('url') or '')
-            self.assertNotIn('detect.ac', tool.get('desc') or '')
+        dma = next(c for c in CATEGORIES if c['id'] == 'dma_faker')
+        self.assertEqual(dma['label'], 'DMA & Faker')
+        dma_tools = {t['name']: t for t in dma['tools']}
+        self.assertEqual(len(dma_tools), 13)
+        self.assertEqual(dma_tools['HWiNFO']['path'], 'HWiNFO64.exe')
+        self.assertEqual(dma_tools['Storm Fuser Finder']['path'], 'Storm Fuser Finder.exe')
+        web = next(c for c in CATEGORIES if c['id'] == 'websites')
+        web_names = {t['name'] for t in web['tools']}
+        self.assertEqual(len(web_names), 11)
+        for removed in ('Strings Analyzer (HateTools)', 'Everything (web)', 'Eric Zimmerman',
+                        'FTK Imager (web)', 'Detect It Easy (web)', 'NTFS Log Tracker',
+                        'NirSoft', 'Disk Drill (web)', 'System Informer (web)'):
+            self.assertNotIn(removed, web_names)
+        for added in ('filescan.io', 'Hybrid Analysis', 'loldrivers', 'devicehunt'):
+            self.assertIn(added, web_names)
+        self.assertNotIn('turkicc', ids)
+        detect_ac = next(c for c in CATEGORIES if c['id'] == 'detect_ac')
+        self.assertEqual(len(detect_ac['tools']), 20)
+        self.assertTrue(all(t['url'].startswith('https://detect.ac/tool/') for t in detect_ac['tools']))
+        self.assertTrue(all(t['run_as_admin'] for t in detect_ac['tools']))
+        self.assertFalse(any('anydesk' in t['name'].lower() or 'anydesk' in t['url'].lower()
+                             for t in detect_ac['tools']))
 
     def test_cooldown_enforced_in_host(self):
         bridge = Bridge()

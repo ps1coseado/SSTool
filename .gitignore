@@ -5,47 +5,38 @@ __pycache__/
 .pytest_cache/
 .mypy_cache/
 
-# Virtual environments and local builds
+# Local environments y compilador (no se suben)
 .venv/
 venv/
 .build-venv*/
+
+# PyInstaller
 build/
 dist/
 *.build/
 *.dist/
-*.onefile-build/
-nuitka-crash-report.xml
 
-# Generated previews and local test artifacts
-preview.html
-preview/
-tests/docs/
-SSTool+ Source Code/
-
-# Downloaded tools and temporary files
+# Files downloaded by the launcher
 tools/
 downloads/
 *.part
+
+# Editors and operating systems
+.idea/
+.vscode/
+Thumbs.db
+Desktop.ini
+.DS_Store
+
+# Logs y temporales
 *.log
 *.tmp
 *.bak
+ultimo_error_descarga.log
 
-# Local Windows helpers and binaries (source-only repository)
-*.bat
-*.cmd
+# Binarios: solo las herramientas incluidas
 *.exe
-*.dll
-*.msi
+!bundled_tools/*.exe
+*.spec
+!SSTool+.spec
 *.zip
-*.ico
-*.icns
-
-# Local configuration and secrets
-.env
-.env.*
-*.key
-*.pem
-*.pfx
-*.p12
-credentials*
-secrets*

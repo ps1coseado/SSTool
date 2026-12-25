@@ -10,23 +10,24 @@ class BuildTests(unittest.TestCase):
         self.assertIn('set "PIP_NO_CACHE_DIR=1"', script)
         self.assertGreaterEqual(script.count("--no-cache-dir"), 2)
 
-    def test_rejects_313_before_compiler(self):
-        with patch.object(build_support.sys, 'platform', 'win32'), patch.object(build_support.sys, 'version_info', (3, 13)), patch.object(build_support.subprocess, 'call') as call:
+    def test_rejects_313_before_build(self):
+        with patch.object(build_support.sys, 'platform', 'win32'), \
+                patch.object(build_support.sys, 'version_info', (3, 13)):
             self.assertEqual(build_support.main(), 1)
-            call.assert_not_called()
 
-    def test_exe_has_no_custom_icon(self):
+    def test_accepts_python_312_windows(self):
+        with patch.object(build_support.sys, 'platform', 'win32'), \
+                patch.object(build_support.sys, 'version_info', (3, 12)):
+            self.assertEqual(build_support.main(), 0)
+
+    def test_exe_uses_stool_logo_icon(self):
         root = Path(__file__).resolve().parents[1]
         spec = (root / "SSTool+.spec").read_text(encoding="utf-8")
-        self.assertIn("icon='NONE'", spec)
-        self.assertNotIn("SSToolPlus.ico", spec)
+        self.assertIn("icon='assets/stool_logo.ico'", spec)
+        icon = root / "assets" / "stool_logo.ico"
+        self.assertTrue(icon.is_file())
+        self.assertEqual(icon.read_bytes()[:4], b"\x00\x00\x01\x00")
 
-    def test_passes_paths_with_spaces_as_single_arguments(self):
-        with patch.object(build_support.sys, 'platform', 'win32'), patch.object(build_support.sys, 'version_info', (3, 12)), patch.object(build_support.sys, 'argv', ['build_support.py', '--mode=onefile', 'main.py']), patch.object(build_support.struct, 'calcsize', return_value=8), patch.object(build_support, 'discover_tk', return_value=(Path('C:/Program Files/tcl'), Path('C:/Program Files/tk'))), patch.object(build_support.subprocess, 'call', return_value=0) as call:
-            self.assertEqual(build_support.main(), 0)
-            args = call.call_args.args[0]
-            tcl_arg = next(value for value in args if value.startswith('--tcl-library-dir='))
-            tk_arg = next(value for value in args if value.startswith('--tk-library-dir='))
-            self.assertEqual(Path(tcl_arg.split('=', 1)[1]), Path('C:/Program Files/tcl'))
-            self.assertEqual(Path(tk_arg.split('=', 1)[1]), Path('C:/Program Files/tk'))
-            self.assertEqual(args[-1], 'main.py')
+
+if __name__ == "__main__":
+    unittest.main()

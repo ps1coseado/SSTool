@@ -48,6 +48,6 @@ exe = EXE(
     target_arch=None,
     codesign_identity=None,
     entitlements_file=None,
+    icon='assets/stool_logo.ico',
     uac_admin=True,
-    icon='NONE',
 )

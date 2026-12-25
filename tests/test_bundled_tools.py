@@ -19,9 +19,6 @@ EXPECTED = {
     "MFT-HardLink": ("orbdiff", "MFT-HardLink.exe", False),
     "MFTParser": ("orbdiff", "MFTParser.exe", False),
     "ReplaceParser": ("redlotus", "ReplaceParser.exe", False),
-    "Pca-Files": ("scripts", "Pca-Files.ps1", True),
-    "LogFileParser": ("nirsoft", "LogFileParser.exe", False),
-    "ShellSearch": ("scripts", "ShellSearch.ps1", True),
     "CommonDirectories": ("scripts", "CommonDirectories.ps1", True),
 }
 
@@ -81,47 +78,47 @@ class CatalogueTests(unittest.TestCase):
             "have to keep opening Event Viewer and filtering log by log like a maniac."))
         self.assertTrue(tool_description(tools["Eventvwr Parser"], "es").startswith("Herramienta para SS"))
         self.assertEqual(tools["jd-gui"]["desc"], "Java decompiler")
-        self.assertIn("$UsnJrnl", tools["LogFileParser"]["desc"])
 
     def test_other_tools_end_with_the_new_forensic_entries(self):
         other = next(c for c in CATEGORIES if c["id"] == "nirsoft")
         names = [t["name"] for t in other["tools"]]
-        self.assertLess(names.index("PJ Cheat Scanner Lite"), names.index("Velociraptor"))
         self.assertLess(names.index("Velociraptor"), names.index("FTK Imager"))
-        for removed in ("Siege", "Eventvwr", "ConsoleHostHistory"):
+        for removed in ("Siege", "Eventvwr", "ConsoleHostHistory", "VirusTotal",
+                        "Luyten", "PJ Cheat Scanner Lite", "Jumplens",
+                        "HateFileless (HateTools)", "AstralChecker (HateTools)",
+                        "Critical's Carve"):
             self.assertNotIn(removed, names)
-        self.assertEqual(names[-9:], [
-            "JVM Fucker (Roxi)", "PaladinCatcher (Roxi)", "Detect It Easy",
-            "BinText", "ChangeReg (HateTools)", "HateFileless (HateTools)",
-            "AstralChecker (HateTools)", "Critical's Carve", "Volatility Workbench",
+        self.assertEqual(names[-6:], [
+            "PaladinCatcher (Roxi)", "Detect It Easy", "BinText",
+            "Volatility Workbench", "PE-sieve", "Moneta",
         ])
 
     def test_latest_release_tools_always_download_the_newest_asset(self):
-        tools = {t["name"]: t for c in CATEGORIES for t in c["tools"]}
+        tools = {t["name"]: (c["id"], t) for c in CATEGORIES for t in c["tools"]}
         expected = {
             "MftParser": (
+                "nirsoft",
                 "PabloRelojeroo/MFTParser",
                 "MftParser.exe",
-                "nirsoft",
             ),
             "RegistryScanner": (
+                "vigil",
                 "Inkenal/RegistryScanner",
                 "VigilsRegistryScanner.exe",
-                "vigil",
             ),
             "TaskParser": (
+                "vigil",
                 "Inkenal/TaskParser",
                 "VigilsTaskParser.exe",
-                "vigil",
             ),
             "StegDetect": (
+                "vigil",
                 "Inkenal/StegDetect",
                 "VigilsStegDetect.exe",
-                "vigil",
             ),
         }
-        for name, (repo, asset, category) in expected.items():
-            tool = tools[name]
+        for name, (category, repo, asset) in expected.items():
+            tool = tools[name][1]
             self.assertEqual(
                 tool["url"],
                 f"https://github.com/{repo}/releases/latest/download/{asset}",
@@ -218,7 +215,7 @@ class ElevatedScriptTests(unittest.TestCase):
     @patch("core.launcher._run_command_elevated")
     def test_admin_ps1_keeps_quotes_for_paths_with_spaces(self, elevated, *_):
         tool = {"runner": "powershell", "run_as_admin": True}
-        path = "C:\\Users\\John Doe\\Downloads\\tools\\scripts\\ShellSearch.ps1"
+        path = "C:\\Users\\John Doe\\Downloads\\tools\\scripts\\CommonDirectories.ps1"
         self.assertTrue(launcher._run_tool(path, tool))
         self.assertEqual(elevated.call_args.args[0], "C:\\Windows\\System32\\cmd.exe")
         self.assertEqual(
